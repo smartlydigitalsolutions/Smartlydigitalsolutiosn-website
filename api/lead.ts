@@ -1,4 +1,4 @@
-import { getClientIp, handleLeadSubmission } from '../lib/leadProtection';
+import { getClientIp, handleLeadSubmission } from '../lib/leadProtection.js';
 
 type LeadRequest = {
   method?: string;
