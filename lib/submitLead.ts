@@ -1,6 +1,8 @@
+import { MAIN_PHONE_DISPLAY } from '../data/contact';
+
 export type LeadFormId = 'demo' | 'audit' | 'traffic_calc' | 'traffic_reserve' | 'contact';
 
-export const LEAD_SUBMIT_ERROR = 'Something went wrong, please try again or call (888) 295-4523';
+export const LEAD_SUBMIT_ERROR = `Something went wrong, please try again or call ${MAIN_PHONE_DISPLAY}`;
 
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
