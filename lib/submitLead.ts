@@ -1,5 +1,7 @@
 export type LeadFormId = 'demo' | 'audit' | 'traffic_calc' | 'traffic_reserve' | 'contact';
 
+export const LEAD_SUBMIT_ERROR = 'Something went wrong, please try again or call 1 (705)-230-9351';
+
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 export async function submitLead(
@@ -8,16 +10,22 @@ export async function submitLead(
   honeypot = '',
 ): Promise<Response> {
   const turnstileToken = await getTurnstileToken();
-  return fetch('/api/lead', {
+  const response = await fetch('/api/lead', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       ...payload,
       form,
-      website: honeypot,
+      hp_company_url: honeypot,
       ...(turnstileToken ? { turnstileToken } : {}),
     }),
   });
+
+  if (!response.ok) {
+    throw new Error(`Lead submit failed with status ${response.status}`);
+  }
+
+  return response;
 }
 
 async function getTurnstileToken(): Promise<string | undefined> {

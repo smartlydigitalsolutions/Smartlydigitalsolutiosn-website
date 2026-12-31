@@ -18,13 +18,17 @@ export default function HoneypotField({ value, onChange }: HoneypotFieldProps) {
         overflow: 'hidden',
       }}
     >
-      <label>
-        Company website
+      <label htmlFor="hp_company_url">
+        Leave this field empty
         <input
+          id="hp_company_url"
           type="text"
-          name="website"
+          name="hp_company_url"
           tabIndex={-1}
           autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />

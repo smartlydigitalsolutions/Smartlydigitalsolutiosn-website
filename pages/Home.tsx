@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import Layout from '../components/Layout';
 import HoneypotField from '../components/HoneypotField';
+import LeadSubmitError from '../components/LeadSubmitError';
 import { submitLead } from '../lib/submitLead';
 
 const searchTerms = [
@@ -19,7 +20,9 @@ const searchTerms = [
 
 function Home() {
   const [demoSubmitted, setDemoSubmitted] = useState(false);
+  const [demoError, setDemoError] = useState(false);
   const [strategySubmitted, setStrategySubmitted] = useState(false);
+  const [strategyError, setStrategyError] = useState(false);
   const [strategyStep, setStrategyStep] = useState<1 | 2>(1);
   const [termIndex, setTermIndex] = useState(0);
 
@@ -52,6 +55,7 @@ function Home() {
   const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmittingDemo(true);
+    setDemoError(false);
     
     try {
       await submitLead('demo', {
@@ -73,6 +77,7 @@ function Home() {
       setTimeout(() => setDemoSubmitted(false), 5000);
     } catch (error) {
       console.error('Error submitting demo request:', error);
+      setDemoError(true);
     } finally {
       setIsSubmittingDemo(false);
     }
@@ -87,6 +92,7 @@ function Home() {
     } else {
       if (fullName && email && phone) {
         setIsSubmittingStrategy(true);
+        setStrategyError(false);
         try {
           await submitLead('audit', {
               name: fullName,
@@ -119,6 +125,7 @@ function Home() {
           }, 5000);
         } catch (error) {
           console.error('Error submitting strategy audit:', error);
+          setStrategyError(true);
         } finally {
           setIsSubmittingStrategy(false);
         }
@@ -382,6 +389,7 @@ function Home() {
                               </div>
                           </div>
 
+                          {demoError && <LeadSubmitError dark />}
                           <button type="submit" disabled={isSubmittingDemo} className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-emerald-600 text-black font-extrabold py-4 rounded-xl mt-4 transition-all flex items-center justify-center gap-2">
                               {isSubmittingDemo ? <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div> : <> <Zap size={20} /> Initiate Live Demo </>}
                           </button>
@@ -480,6 +488,7 @@ function Home() {
                                                 <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="(555) 123-4567" />
                                             </div>
 
+                                            {strategyError && <LeadSubmitError />}
                                             <button type="submit" disabled={isSubmittingStrategy} className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-emerald-600 text-black font-extrabold py-4 rounded-xl text-lg transition-all mt-6 shadow-lg shadow-emerald-500/20 hover:-translate-y-0.5 flex items-center justify-center gap-2 group">
                                                 {isSubmittingStrategy ? <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div> : <> <Zap size={20} className="group-hover:animate-pulse" /> Run a Free AI Search Audit </>}
                                             </button>

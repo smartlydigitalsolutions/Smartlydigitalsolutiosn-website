@@ -21,6 +21,14 @@ function startMock() {
         // Keep the raw body if it is not JSON.
       }
       received.push({ url: req.url, body });
+      if (req.url === '/fail') {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false }));
+        return;
+      }
+      if (req.url === '/hang') {
+        return;
+      }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true }));
     });
@@ -126,32 +134,40 @@ const validDemo = {
   formName: 'Or Test SMS & Web Chat',
 };
 
+const webhookEnv = {
+  GHL_WEBHOOK_DEMO: `http://127.0.0.1:${MOCK_PORT}/demo`,
+  GHL_WEBHOOK_AUDIT: `http://127.0.0.1:${MOCK_PORT}/audit`,
+  GHL_WEBHOOK_TRAFFIC_CALC: `http://127.0.0.1:${MOCK_PORT}/calc`,
+  GHL_WEBHOOK_TRAFFIC_RESERVE: `http://127.0.0.1:${MOCK_PORT}/reserve`,
+  GHL_WEBHOOK_CONTACT: `http://127.0.0.1:${MOCK_PORT}/contact`,
+};
+
 async function main() {
   const mock = await startMock();
   let app = startApp({
     GHL_FORWARD_LEADS: 'false',
-    GHL_WEBHOOK_DEMO: `http://127.0.0.1:${MOCK_PORT}/demo`,
-    GHL_WEBHOOK_AUDIT: `http://127.0.0.1:${MOCK_PORT}/audit`,
-    GHL_WEBHOOK_TRAFFIC_CALC: `http://127.0.0.1:${MOCK_PORT}/calc`,
-    GHL_WEBHOOK_TRAFFIC_RESERVE: `http://127.0.0.1:${MOCK_PORT}/reserve`,
-    GHL_WEBHOOK_CONTACT: `http://127.0.0.1:${MOCK_PORT}/contact`,
+    ...webhookEnv,
   });
 
   try {
     await waitForHealth(app);
 
+    const method = await fetch(`${BASE}/api/lead`);
+    console.log('method', method.status);
+    assert(method.status === 405, 'GET /api/lead should be 405');
+
     const invalid = await postLead({ form: 'demo', name: 'Jane Doe', email: 'not-an-email', phone: '5551234567' });
     console.log('invalid', invalid.status, invalid.json);
     assert(invalid.status === 400, 'invalid submission should be 400');
 
-    const honeypot = await postLead({ ...validDemo, website: 'https://spam.example' });
+    const honeypot = await postLead({ ...validDemo, hp_company_url: 'https://spam.example' });
     console.log('honeypot', honeypot.status, honeypot.json);
     assert(honeypot.status === 200 && honeypot.json.success === true, 'honeypot should be dropped silently');
     assert(received.length === 0, 'honeypot must not forward');
 
     const held = await postLead(validDemo);
     console.log('valid-forward-off', held.status, held.json);
-    assert(held.status === 200 && held.json.success === true && held.json.forwarded === false, 'valid lead should succeed without forwarding');
+    assert(held.status === 503 && held.json.success === false && held.json.forwarded === false, 'valid lead should return 503 when forwarding is off');
     assert(received.length === 0, 'forwarding disabled must not call the mock webhook');
 
     const oversized = await postLead({ ...validDemo, message: 'x'.repeat(20000) });
@@ -160,7 +176,7 @@ async function main() {
 
     for (let i = 0; i < 5; i += 1) {
       const extra = await postLead({ ...validDemo, email: `jane${i}@example.com` });
-      assert(extra.status === 200, `pre-limit request ${i} should succeed`);
+      assert(extra.status === 503, `pre-limit request ${i} should return 503 while forwarding is off`);
     }
     const limited = await postLead({ ...validDemo, email: 'limited@example.com' });
     console.log('rate-limited', limited.status, limited.json);
@@ -170,12 +186,8 @@ async function main() {
     await stop(app);
 
     app = startApp({
-      GHL_FORWARD_LEADS: 'true',
-      GHL_WEBHOOK_DEMO: `http://127.0.0.1:${MOCK_PORT}/demo`,
-      GHL_WEBHOOK_AUDIT: `http://127.0.0.1:${MOCK_PORT}/audit`,
-      GHL_WEBHOOK_TRAFFIC_CALC: `http://127.0.0.1:${MOCK_PORT}/calc`,
-      GHL_WEBHOOK_TRAFFIC_RESERVE: `http://127.0.0.1:${MOCK_PORT}/reserve`,
-      GHL_WEBHOOK_CONTACT: `http://127.0.0.1:${MOCK_PORT}/contact`,
+      GHL_FORWARD_LEADS: 'TRUE',
+      ...webhookEnv,
     });
     await waitForHealth(app);
 
@@ -184,7 +196,7 @@ async function main() {
     assert(forwarded.status === 200 && forwarded.json.forwarded === true, 'valid lead should forward when enabled');
     assert(received.length === 1 && received[0].url === '/demo', 'demo lead should hit the demo mock webhook');
     assert(received[0].body.email === 'jane@example.com' && received[0].body.formName === 'Or Test SMS & Web Chat', 'demo payload fields should be preserved');
-    assert(received[0].body.form == null && received[0].body.website == null, 'internal fields must not be forwarded');
+    assert(received[0].body.form == null && received[0].body.hp_company_url == null && received[0].body.website == null, 'internal fields must not be forwarded');
 
     const contact = await postLead({
       form: 'contact',
@@ -251,6 +263,28 @@ async function main() {
     assert(audit.status === 200 && received.some((item) => item.url === '/audit' && item.body.niche === 'Roofing'), 'audit form should forward');
     assert(calc.status === 200 && received.some((item) => item.url === '/calc' && item.body.location === 'Austin, TX'), 'calculator form should forward');
     assert(reserve.status === 200 && received.some((item) => item.url === '/reserve' && item.body.budget === '$1,000 - $2,000'), 'reserve form should forward');
+
+    await stop(app);
+
+    app = startApp({
+      GHL_FORWARD_LEADS: '1',
+      GHL_WEBHOOK_DEMO: `http://127.0.0.1:${MOCK_PORT}/fail`,
+    });
+    await waitForHealth(app);
+    const failedForward = await postLead(validDemo);
+    console.log('forward-failed', failedForward.status, failedForward.json);
+    assert(failedForward.status === 502, 'failed webhook should return 502');
+
+    await stop(app);
+
+    app = startApp({
+      GHL_FORWARD_LEADS: 'true',
+      GHL_WEBHOOK_DEMO: `http://127.0.0.1:${MOCK_PORT}/hang`,
+    });
+    await waitForHealth(app);
+    const timedOut = await postLead(validDemo);
+    console.log('forward-timeout', timedOut.status, timedOut.json);
+    assert(timedOut.status === 502, 'timed out webhook should return 502');
 
     await stop(app);
 

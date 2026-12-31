@@ -89,9 +89,13 @@ export function resetLeadRateLimitForTests() {
 }
 
 export function getClientIp(headers: Record<string, string | string[] | undefined>, fallback = 'unknown'): string {
+  const vercelForwarded = headerValue(headers['x-vercel-forwarded-for']);
+  if (vercelForwarded) {
+    return lastHop(vercelForwarded) || fallback;
+  }
   const forwarded = headerValue(headers['x-forwarded-for']);
   if (forwarded) {
-    return forwarded.split(',')[0].trim() || fallback;
+    return lastHop(forwarded) || fallback;
   }
   const realIp = headerValue(headers['x-real-ip']);
   if (realIp) return realIp.trim();
@@ -115,7 +119,7 @@ export async function handleLeadSubmission(input: {
     return { status: 429, body: { error: 'Too many requests' } };
   }
 
-  const honeypot = readString(input.body.website) || readString(input.body.hp_company_url);
+  const honeypot = readString(input.body.hp_company_url);
   if (honeypot) {
     return { status: 200, body: { success: true } };
   }
@@ -133,17 +137,22 @@ export async function handleLeadSubmission(input: {
   const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
   if (turnstileSecret) {
     const token = readString(input.body.turnstileToken) || readString(input.body['cf-turnstile-response']);
-    const verified = token ? await verifyTurnstile(turnstileSecret, token, input.ip) : false;
+    if (!token) {
+      console.warn('Turnstile secret is set but no token was sent. VITE_TURNSTILE_SITE_KEY probably was not set at build time.');
+      return { status: 403, body: { error: 'Verification failed' } };
+    }
+    const verified = await verifyTurnstile(turnstileSecret, token, input.ip);
     if (!verified) {
       return { status: 403, body: { error: 'Verification failed' } };
     }
   }
 
   const payload = buildForwardPayload(form, input.body);
-  const shouldForward = process.env.GHL_FORWARD_LEADS === 'true';
+  const shouldForward = isForwardingEnabled(process.env.GHL_FORWARD_LEADS);
 
   if (!shouldForward) {
-    return { status: 200, body: { success: true, forwarded: false } };
+    console.warn(`Lead dropped because forwarding is off. form=${form}`);
+    return { status: 503, body: { success: false, forwarded: false } };
   }
 
   const webhookUrl = process.env[FORM_WEBHOOK_ENV[form]];
@@ -157,13 +166,15 @@ export async function handleLeadSubmission(input: {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
       console.error(`Lead webhook responded with status ${response.status}`);
       return { status: 502, body: { error: 'Failed to forward lead' } };
     }
   } catch (error) {
-    console.error('Lead webhook request failed', error);
+    const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+    console.error(timedOut ? 'Lead webhook request timed out' : 'Lead webhook request failed', error);
     return { status: 502, body: { error: 'Failed to forward lead' } };
   }
 
@@ -305,4 +316,14 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 function headerValue(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] || '';
   return value || '';
+}
+
+function lastHop(value: string): string {
+  const parts = value.split(',').map((part) => part.trim()).filter(Boolean);
+  return parts[parts.length - 1] || '';
+}
+
+function isForwardingEnabled(value: string | undefined): boolean {
+  const normalized = (value || '').trim().toLowerCase();
+  return normalized === 'true' || normalized === '1';
 }

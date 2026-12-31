@@ -250,6 +250,14 @@ async function startServer() {
     }
   });
 
+  app.all('/api/lead', (req, res, next) => {
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'Method not allowed' });
+      return;
+    }
+    next();
+  });
+
   app.post('/api/lead', express.json({ limit: '16kb' }), async (req, res) => {
     const rawSize = Buffer.byteLength(JSON.stringify(req.body ?? {}));
     const result = await handleLeadSubmission({

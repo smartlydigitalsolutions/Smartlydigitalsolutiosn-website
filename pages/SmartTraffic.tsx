@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock, Search, MousePointerClick, TrendingDown, EyeOff, ShieldCheck, CheckCircle, ArrowRight, DollarSign, Calculator, Loader2, Zap, ChevronDown } from 'lucide-react';
 import Layout from '../components/Layout';
 import HoneypotField from '../components/HoneypotField';
+import LeadSubmitError from '../components/LeadSubmitError';
 import { submitLead } from '../lib/submitLead';
 
 const SEARCH_EXAMPLES = [
@@ -44,7 +45,9 @@ function SmartTraffic() {
   const [inputType, setInputType] = useState<'spend' | 'traffic'>('spend');
   const [inputValue, setInputValue] = useState('');
   const [isCalculating, setIsCalculating] = useState(false);
+  const [calcSubmitError, setCalcSubmitError] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [reserveSubmitError, setReserveSubmitError] = useState(false);
   const [phone, setPhone] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [resCity, setResCity] = useState('');
@@ -81,18 +84,24 @@ function SmartTraffic() {
     if (!niche || !location || !inputValue) return;
 
     setIsCalculating(true);
+    setCalcSubmitError(false);
     try {
-      submitLead('traffic_calc', {
-          fullName,
-          name: fullName,
-          email,
-          niche,
-          location,
-          inputType,
-          inputValue,
-          formName: 'Smart Traffic Savings Calculator',
-          source: 'Smart Traffic Page'
-      }, calculatorWebsite).catch(err => console.error("Lead submit error:", err));
+      try {
+        await submitLead('traffic_calc', {
+            fullName,
+            name: fullName,
+            email,
+            niche,
+            location,
+            inputType,
+            inputValue,
+            formName: 'Smart Traffic Savings Calculator',
+            source: 'Smart Traffic Page'
+        }, calculatorWebsite);
+      } catch (err) {
+        console.error("Lead submit error:", err);
+        setCalcSubmitError(true);
+      }
 
       const response = await fetch('/api/calculate-cpc', {
         method: 'POST',
@@ -179,6 +188,7 @@ function SmartTraffic() {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setReserveSubmitError(false);
     try {
       await submitLead('traffic_reserve', {
           name: fullName,
@@ -206,6 +216,7 @@ function SmartTraffic() {
       setTimeout(() => setFormSubmitted(false), 5000);
     } catch (error) {
       console.error('Error submitting lead:', error);
+      setReserveSubmitError(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -368,6 +379,7 @@ function SmartTraffic() {
                                     placeholder={inputType === 'spend' ? "e.g., 5000" : "e.g., 1000"} 
                                   />
                               </div>
+                              {calcSubmitError && <LeadSubmitError dark />}
                               <button 
                                 type="submit" 
                                 disabled={isCalculating}
@@ -543,6 +555,7 @@ function SmartTraffic() {
                         </div>
                       </div>
                     </div>
+                    {reserveSubmitError && <LeadSubmitError />}
                     <button type="submit" disabled={isSubmitting} className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-800 text-white font-extrabold py-4 rounded-xl text-lg transition-all mt-8 shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
                       {isSubmitting ? <Loader2 className="animate-spin" size={24} /> : 'Dominate My City & Get Custom Plan'}
                     </button>

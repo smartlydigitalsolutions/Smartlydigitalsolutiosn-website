@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { Zap, Scan, Lock, CheckCircle, ArrowRight, ArrowLeft } from "lucide-react";
 import HoneypotField from "./HoneypotField";
+import LeadSubmitError from "./LeadSubmitError";
 import { submitLead } from "../lib/submitLead";
 
 const AuditWidget: React.FC = () => {
   const [status, setStatus] = useState<"idle" | "scanning" | "complete">("idle");
+  const [submitError, setSubmitError] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
 
   // Step 1 fields
@@ -30,6 +32,7 @@ const AuditWidget: React.FC = () => {
     e.preventDefault();
     if (fullName && email && phone) {
       setStatus("scanning");
+      setSubmitError(false);
 
       try {
         await submitLead('audit', {
@@ -55,6 +58,7 @@ const AuditWidget: React.FC = () => {
         }, 2000);
       } catch (error) {
         console.error('Error submitting audit request:', error);
+        setSubmitError(true);
         setStatus("idle");
       }
     }
@@ -62,6 +66,7 @@ const AuditWidget: React.FC = () => {
 
   const resetForm = () => {
     setStatus("idle");
+    setSubmitError(false);
     setStep(1);
     setBusinessName("");
     setCity("");
@@ -249,6 +254,7 @@ const AuditWidget: React.FC = () => {
                     />
                   </div>
 
+                  {submitError && <LeadSubmitError />}
                   <button
                     type="submit"
                     className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold py-4 rounded-xl shadow-lg shadow-emerald-500/20 transform transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 group mt-6"

@@ -3,6 +3,7 @@ import { CheckCircle, Zap, Shield, Sparkles, Phone, MessageSquare, ArrowRight, U
 import { motion } from 'motion/react';
 import Layout from '../components/Layout';
 import HoneypotField from '../components/HoneypotField';
+import LeadSubmitError from '../components/LeadSubmitError';
 import { submitLead } from '../lib/submitLead';
 
 const stats = [
@@ -78,6 +79,7 @@ const faqs = [
 
 export default function FreeMarketingPlan() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [businessName, setBusinessName] = useState("");
@@ -89,6 +91,7 @@ export default function FreeMarketingPlan() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError(false);
     
     try {
       await submitLead('audit', {
@@ -111,6 +114,7 @@ export default function FreeMarketingPlan() {
       setPhone("");
     } catch (error) {
       console.error('Error submitting form:', error);
+      setSubmitError(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -493,6 +497,7 @@ export default function FreeMarketingPlan() {
                         <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-all placeholder:text-slate-400" placeholder="(555) 000-0000" />
                       </div>
                       
+                      {submitError && <LeadSubmitError />}
                       <a href="https://app.mplannerpro.com/8b6a91f211/chat?pg=0da8bfafab" className="w-full bg-black hover:bg-slate-800 text-white font-extrabold py-5 rounded-xl text-lg transition-all shadow-xl shadow-black/10 hover:-translate-y-0.5 flex items-center justify-center gap-2">
                         Get My Free 12 Month Plan <ArrowRight size={20} />
                       </a>

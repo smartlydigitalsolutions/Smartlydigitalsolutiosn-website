@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import Layout from '../components/Layout';
 import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle, Loader2 } from 'lucide-react';
 import HoneypotField from '../components/HoneypotField';
+import LeadSubmitError from '../components/LeadSubmitError';
 import { submitLead } from '../lib/submitLead';
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const [firstName, setFirstName] = useState('');
@@ -18,6 +20,7 @@ export default function Contact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError(false);
     try {
       await submitLead('contact', {
           firstName,
@@ -41,6 +44,7 @@ export default function Contact() {
       setTimeout(() => setSubmitted(false), 5000);
     } catch (error) {
       console.error('Error submitting contact form:', error);
+      setSubmitError(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -133,6 +137,7 @@ export default function Contact() {
                       <textarea required value={message} onChange={(e) => setMessage(e.target.value)} rows={5} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-all resize-none" placeholder="How can we help you?"></textarea>
                     </div>
 
+                    {submitError && <LeadSubmitError />}
                     <button type="submit" disabled={isSubmitting} className="w-full bg-black hover:bg-slate-800 disabled:bg-slate-600 text-white font-extrabold py-4 rounded-xl text-lg transition-all shadow-lg shadow-black/10 hover:-translate-y-0.5 flex items-center justify-center gap-2">
                       {isSubmitting ? <Loader2 className="animate-spin" size={24} /> : <>Send Message <Send size={18} /></>}
                     </button>
