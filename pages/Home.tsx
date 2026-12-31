@@ -6,6 +6,7 @@ import Layout from '../components/Layout';
 import HoneypotField from '../components/HoneypotField';
 import LeadSubmitError from '../components/LeadSubmitError';
 import { submitLead } from '../lib/submitLead';
+import { MAIN_PHONE_DISPLAY, MAIN_PHONE_TEL } from '../data/contact';
 
 const searchTerms = [
   "Sustainable Growth",
@@ -330,7 +331,9 @@ function Home() {
                     </div>
                     <div>
                         <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mb-1">Call for Demo</p>
-                        <p className="text-2xl md:text-3xl font-black text-black tracking-tight">(844) 903-4122</p>
+                        <a href={`tel:${MAIN_PHONE_TEL}`} className="text-2xl md:text-3xl font-black text-black tracking-tight hover:text-emerald-600 transition-colors">
+                          {MAIN_PHONE_DISPLAY}
+                        </a>
                     </div>
                  </div>
                  <p className="mt-6 text-slate-600 text-sm bg-white p-4 rounded-xl border border-slate-100">

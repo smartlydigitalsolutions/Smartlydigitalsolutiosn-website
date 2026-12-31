@@ -6,6 +6,17 @@
 
 This contains everything you need to run your app locally.
 
+## NAP
+
+- Name: Smartly Digital Solutions
+- Address: 5343 Dundas St W Ste 601 #103, Etobicoke, ON M9B 6H8, Canada
+- Phone: (888) 295-4523
+- Telephone: +1-888-295-4523
+- Email: support@smartlydigitalsolutions.com
+- Website: https://smartlydigitalsolutions.com
+
+The main phone number is the bilingual English/French AI assistant line for callbacks and bookings.
+
 View your app in AI Studio: https://ai.studio/apps/178c76c8-aa25-423d-b8fc-6b6769e453f3
 
 ## Run Locally
