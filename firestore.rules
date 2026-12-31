@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: blog_posts
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required)
+    //   - slug: string (required)
+    //   - excerpt: string (required)
+    //   - content: string (required)
+    //   - date: string (required)
+    //   - author: string (required)
+    //   - category: string (required)
+    //   - imageUrl: string (required)
+    //   - serverSecret: string (required for creation)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function isValidBlogPost() {
+      return hasRequiredFields(['title', 'slug', 'excerpt', 'content', 'date', 'author', 'category', 'imageUrl', 'serverSecret']) &&
+             request.resource.data.title is string && request.resource.data.title.size() < 200 &&
+             request.resource.data.slug is string && request.resource.data.slug.size() < 200 &&
+             request.resource.data.excerpt is string && request.resource.data.excerpt.size() < 500 &&
+             request.resource.data.content is string && request.resource.data.content.size() < 50000 &&
+             request.resource.data.date is string && request.resource.data.date.size() < 50 &&
+             request.resource.data.author is string && request.resource.data.author.size() < 100 &&
+             request.resource.data.category is string && request.resource.data.category.size() < 100 &&
+             request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() < 1000 &&
+             request.resource.data.serverSecret is string && request.resource.data.serverSecret == 'REPLACE_WITH_SERVER_SECRET';
+    }
+
+    match /blog_posts/{postId} {
+      // Anyone can read the blog posts
+      allow read: if true;
+      
+      // Only the server can create blog posts (verified by the serverSecret)
+      allow create: if isValidBlogPost();
+      
+      // Updates and deletes are not allowed from the client
+      allow update, delete: if false;
+    }
+  }
+}

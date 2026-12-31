@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "An article published on the blog.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string" },
+        "author": { "type": "string" },
+        "category": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "serverSecret": { "type": "string", "description": "Used to bypass client write rules." },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["title", "slug", "excerpt", "content", "date", "author", "category", "imageUrl"]
+    }
+  },
+  "firestore": {
+    "/blog_posts/{postId}": {
+      "schema": { "$ref": "BlogPost" },
+      "description": "Stores all blog posts."
+    }
+  }
+}
