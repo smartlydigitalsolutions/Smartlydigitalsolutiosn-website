@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, Lock } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import Logo from './Logo';
+import { MAIN_PHONE_DISPLAY, MAIN_PHONE_TEL } from '../data/contact';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -46,26 +47,29 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           <div className="hidden md:flex items-center gap-8 bg-slate-50/80 px-6 py-2 rounded-full border border-slate-100">
-            <Link to="/sales-os" className={`text-sm font-semibold transition-colors ${isActive('/sales-os') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
+            <Link to="/sales-os" className={`text-sm font-semibold transition-colors whitespace-nowrap ${isActive('/sales-os') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
                 Sales OS
             </Link>
-             <Link to="/growth-ai" className={`text-sm font-semibold transition-colors ${isActive('/growth-ai') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
+             <Link to="/growth-ai" className={`text-sm font-semibold transition-colors whitespace-nowrap ${isActive('/growth-ai') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
                 Local Growth AI
             </Link>
-            <Link to="/smart-traffic" className={`text-sm font-semibold transition-colors ${isActive('/smart-traffic') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
+            <Link to="/smart-traffic" className={`text-sm font-semibold transition-colors whitespace-nowrap ${isActive('/smart-traffic') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
                 Smart Traffic
             </Link>
-            <Link to="/free-marketing-plan" className={`text-sm font-semibold transition-colors ${isActive('/free-marketing-plan') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
+            <Link to="/free-marketing-plan" className={`text-sm font-semibold transition-colors whitespace-nowrap ${isActive('/free-marketing-plan') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
                 Free Marketing Plan
             </Link>
-            <Link to="/blog" className={`text-sm font-semibold transition-colors ${isActive('/blog') || location.pathname.startsWith('/blog/') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
+            <Link to="/blog" className={`text-sm font-semibold transition-colors whitespace-nowrap ${isActive('/blog') || location.pathname.startsWith('/blog/') ? 'text-emerald-600' : 'text-slate-600 hover:text-black'}`}>
                 Blog
             </Link>
           </div>
 
           <div className="hidden md:flex items-center gap-4">
-            <Link to="/#demo" className="text-sm font-semibold text-slate-600 hover:text-black transition-colors">Live Demo</Link>
-            <Link to="/smart-traffic#reserve" className="bg-black hover:bg-slate-800 text-white px-6 py-2.5 rounded-full text-sm font-bold transition-all hover:shadow-lg hover:shadow-black/20 hover:-translate-y-0.5">
+            <a href={`tel:${MAIN_PHONE_TEL}`} className="text-sm font-semibold text-slate-600 hover:text-black transition-colors whitespace-nowrap shrink-0">
+              {MAIN_PHONE_DISPLAY}
+            </a>
+            <Link to="/#demo" className="text-sm font-semibold text-slate-600 hover:text-black transition-colors whitespace-nowrap">Live Demo</Link>
+            <Link to="/smart-traffic#reserve" className="bg-black hover:bg-slate-800 text-white px-6 py-2.5 rounded-full text-sm font-bold transition-all hover:shadow-lg hover:shadow-black/20 hover:-translate-y-0.5 whitespace-nowrap">
               Dominate My City
             </Link>
           </div>
@@ -83,6 +87,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Link to="/smart-traffic" onClick={() => setIsMenuOpen(false)} className={`py-3 border-b border-slate-50 text-lg ${isActive('/smart-traffic') ? 'text-emerald-600 font-bold' : 'text-slate-600 font-medium'}`}>Smart Traffic</Link>
             <Link to="/free-marketing-plan" onClick={() => setIsMenuOpen(false)} className={`py-3 border-b border-slate-50 text-lg ${isActive('/free-marketing-plan') ? 'text-emerald-600 font-bold' : 'text-slate-600 font-medium'}`}>Free Marketing Plan</Link>
             <Link to="/blog" onClick={() => setIsMenuOpen(false)} className={`py-3 border-b border-slate-50 text-lg ${isActive('/blog') || location.pathname.startsWith('/blog/') ? 'text-emerald-600 font-bold' : 'text-slate-600 font-medium'}`}>Blog</Link>
+            <a href={`tel:${MAIN_PHONE_TEL}`} onClick={() => setIsMenuOpen(false)} className="block py-3 text-lg text-slate-600 font-medium">
+              {MAIN_PHONE_DISPLAY}
+            </a>
             <Link to="/#demo" onClick={() => setIsMenuOpen(false)} className="block py-3 text-lg text-slate-600 font-medium">Live Demo</Link>
             <Link to="/smart-traffic#reserve" onClick={() => setIsMenuOpen(false)} className="w-full bg-black text-white py-4 rounded-xl font-bold mt-2 shadow-lg shadow-black/10 text-center block">
               Dominate My City
@@ -104,6 +111,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         <Logo color="white" />
                     </div>
                     <p className="text-sm max-w-xs text-slate-500 leading-relaxed">The operating system for local business growth. AI-powered infrastructure for the modern era.</p>
+                    <a href={`tel:${MAIN_PHONE_TEL}`} className="mt-4 inline-block text-sm font-medium text-slate-400 hover:text-white transition-colors">
+                      {MAIN_PHONE_DISPLAY}
+                    </a>
                 </div>
                 <div className="flex flex-wrap gap-x-8 gap-y-4 text-sm font-medium">
                     <Link to="/sales-os" className="hover:text-white transition-colors">Sales OS</Link>

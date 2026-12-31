@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle, Loader2 } from '
 import HoneypotField from '../components/HoneypotField';
 import LeadSubmitError from '../components/LeadSubmitError';
 import { submitLead } from '../lib/submitLead';
+import { MAIN_PHONE_DISPLAY, MAIN_PHONE_TEL } from '../data/contact';
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -70,8 +71,8 @@ export default function Contact() {
                 </div>
                 <h3 className="text-xl font-bold text-black mb-2">Support Hotline</h3>
                 <p className="text-slate-500 mb-4">Mon-Fri from 9am to 6pm.</p>
-                <a href="tel:17052309351" className="text-lg font-bold text-black hover:text-emerald-600 transition-colors">
-                  1 (705)-230-9351
+                <a href={`tel:${MAIN_PHONE_TEL}`} className="text-lg font-bold text-black hover:text-emerald-600 transition-colors">
+                  {MAIN_PHONE_DISPLAY}
                 </a>
               </div>
 
