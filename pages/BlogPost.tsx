@@ -4,14 +4,20 @@ import { ArrowLeft, ArrowRight, Calendar, User, Tag, Share2 } from 'lucide-react
 import ReactMarkdown from 'react-markdown';
 import Layout from '../components/Layout';
 import { BLOG_POSTS } from '../data/blog';
+import { canUseLocalContentApi } from '../lib/localApi';
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
   const [post, setPost] = useState<any>(BLOG_POSTS.find(p => p.slug === slug));
-  const [loading, setLoading] = useState(!post);
+  const [loading, setLoading] = useState(!post && canUseLocalContentApi());
 
   useEffect(() => {
     if (post) return; // Already found in static data
+    // /api/articles/:slug exists only on the local Express server.
+    if (!canUseLocalContentApi()) {
+      setLoading(false);
+      return;
+    }
 
     const fetchArticle = async () => {
       try {
@@ -20,8 +26,8 @@ export default function BlogPost() {
           const data = await response.json();
           setPost(data);
         }
-      } catch (error) {
-        console.error('Failed to fetch article:', error);
+      } catch {
+        // Fall through to the not-found state if the local article API is unavailable.
       } finally {
         setLoading(false);
       }
@@ -111,7 +117,23 @@ export default function BlogPost() {
             <div className="mt-16 pt-8 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-6">
               <div className="flex items-center gap-3">
                 <span className="text-sm font-bold text-slate-500 uppercase tracking-wider">Share this article</span>
-                <button className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-emerald-100 hover:text-emerald-600 transition-colors">
+                <button
+                  type="button"
+                  aria-label="Share this article"
+                  onClick={async () => {
+                    const url = window.location.href;
+                    try {
+                      if (navigator.share) {
+                        await navigator.share({ title: post.title, url });
+                        return;
+                      }
+                      await navigator.clipboard.writeText(url);
+                    } catch {
+                      // Sharing can be cancelled by the visitor.
+                    }
+                  }}
+                  className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-emerald-100 hover:text-emerald-600 transition-colors"
+                >
                   <Share2 size={18} />
                 </button>
               </div>

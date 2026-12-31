@@ -166,7 +166,7 @@ const AuditWidget: React.FC = () => {
                         value={stateProvince}
                         onChange={(e) => setStateProvince(e.target.value)}
                         className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-all placeholder:text-slate-400 text-black"
-                        placeholder="TX"
+                        placeholder="TX or ON"
                       />
                     </div>
                   </div>
@@ -303,6 +303,7 @@ const AuditWidget: React.FC = () => {
                 </p>
               </div>
               <button
+                type="button"
                 onClick={resetForm}
                 className="mt-8 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-xl transition-all"
               >

@@ -137,7 +137,7 @@ export default function FreeMarketingPlan() {
                 <Sparkles size={14} /> NEW: 2026 AI PRECISION PROTOCOL
               </div>
               <div className="text-[10px] font-bold text-red-500 uppercase tracking-[0.2em] bg-red-500/10 px-3 py-1 rounded-full border border-red-500/30">
-                Currently available in US Only // Soon in Canada
+                Available across the US and Canada
               </div>
             </motion.div>
             
@@ -165,7 +165,7 @@ export default function FreeMarketingPlan() {
               transition={{ delay: 0.3 }}
               className="flex flex-col sm:flex-row justify-center gap-4"
             >
-              <a href="https://app.mplannerpro.com/8b6a91f211/chat?pg=0da8bfafab" className="bg-emerald-500 hover:bg-emerald-400 text-black px-8 py-4 rounded-full font-extrabold text-lg transition-all shadow-lg shadow-emerald-500/20 hover:-translate-y-1 flex items-center justify-center gap-2">
+              <a href="https://app.mplannerpro.com/fb56cf2da4/chat?pg=d512717831" target="_blank" rel="noopener noreferrer" className="bg-emerald-500 hover:bg-emerald-400 text-black px-8 py-4 rounded-full font-extrabold text-lg transition-all shadow-lg shadow-emerald-500/20 hover:-translate-y-1 flex items-center justify-center gap-2">
                 Start My 5-Minute Plan <ArrowRight size={18} />
               </a>
               <a href="#how-it-works" className="bg-slate-800 hover:bg-slate-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-all flex items-center justify-center">
@@ -443,7 +443,7 @@ export default function FreeMarketingPlan() {
                     LIMITED AVAILABILITY
                   </div>
                   <div className="text-[10px] font-bold text-red-500 uppercase tracking-widest bg-red-500/10 px-3 py-2 rounded-full border border-red-500/30">
-                    US ONLY (CANADA SOON)
+                    US AND CANADA
                   </div>
                 </div>
                 <h2 className="text-3xl md:text-5xl font-extrabold mb-6 tracking-tight">Get Your Full AI Visibility Audit</h2>
@@ -498,7 +498,7 @@ export default function FreeMarketingPlan() {
                       </div>
                       
                       {submitError && <LeadSubmitError />}
-                      <a href="https://app.mplannerpro.com/8b6a91f211/chat?pg=0da8bfafab" className="w-full bg-black hover:bg-slate-800 text-white font-extrabold py-5 rounded-xl text-lg transition-all shadow-xl shadow-black/10 hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                      <a href="https://app.mplannerpro.com/fb56cf2da4/chat?pg=d512717831" target="_blank" rel="noopener noreferrer" className="w-full bg-black hover:bg-slate-800 text-white font-extrabold py-5 rounded-xl text-lg transition-all shadow-xl shadow-black/10 hover:-translate-y-0.5 flex items-center justify-center gap-2">
                         Get My Free 12 Month Plan <ArrowRight size={20} />
                       </a>
                       <p className="text-[10px] text-slate-400 text-center leading-relaxed">
@@ -587,7 +587,7 @@ export default function FreeMarketingPlan() {
              <div className="container mx-auto px-6 relative z-10">
                  <h2 className="text-4xl md:text-6xl font-black mb-8 tracking-tighter max-w-4xl mx-auto uppercase">Claim Your Market Exclusivity Today</h2>
                  <p className="text-xl md:text-2xl font-bold mb-12 opacity-80 max-w-2xl mx-auto">Only one partner per city. Position your business to lead in the era of AI search.</p>
-                 <a href="https://app.mplannerpro.com/8b6a91f211/chat?pg=0da8bfafab" className="inline-flex items-center gap-3 bg-black text-white px-10 py-5 rounded-full font-black text-xl transition-all shadow-2xl hover:bg-slate-900 hover:-translate-y-2">
+                 <a href="https://app.mplannerpro.com/fb56cf2da4/chat?pg=d512717831" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 bg-black text-white px-10 py-5 rounded-full font-black text-xl transition-all shadow-2xl hover:bg-slate-900 hover:-translate-y-2">
                     START MY 12-MONTH PLAN <Zap size={24} />
                  </a>
                  <p className="mt-12 text-[10px] uppercase tracking-[0.2em] font-bold opacity-60 max-w-xl mx-auto text-center">

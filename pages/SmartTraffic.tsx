@@ -4,6 +4,28 @@ import Layout from '../components/Layout';
 import HoneypotField from '../components/HoneypotField';
 import LeadSubmitError from '../components/LeadSubmitError';
 import { submitLead } from '../lib/submitLead';
+import { canUseLocalContentApi } from '../lib/localApi';
+
+const FALLBACK_CPC = 15.00;
+
+async function lookupAverageCpc(niche: string, location: string): Promise<number> {
+  // /api/calculate-cpc exists only on the local Express server. The Vercel deploy is a static SPA, so skip the call and use the fallback.
+  if (!canUseLocalContentApi()) return FALLBACK_CPC;
+
+  try {
+    const response = await fetch('/api/calculate-cpc', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ niche, location })
+    });
+    if (!response.ok) return FALLBACK_CPC;
+    const data = await response.json();
+    const parsed = Number(data?.avgGoogleCpc);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : FALLBACK_CPC;
+  } catch {
+    return FALLBACK_CPC;
+  }
+}
 
 const SEARCH_EXAMPLES = [
   { 
@@ -103,14 +125,7 @@ function SmartTraffic() {
         setCalcSubmitError(true);
       }
 
-      const response = await fetch('/api/calculate-cpc', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ niche, location })
-      });
-      
-      const data = await response.json();
-      const avgGoogleCpc = data.avgGoogleCpc || 15.00;
+      const avgGoogleCpc = await lookupAverageCpc(niche, location);
       
       const value = parseFloat(inputValue);
       const ourCpc = avgGoogleCpc * 0.5; // 50% of Google CPC
@@ -144,10 +159,10 @@ function SmartTraffic() {
         inputType,
         inputValue: value
       });
-    } catch (error) {
-      console.error("Error calculating:", error);
-      // Fallback values if API fails
-      const avgGoogleCpc = 15.00;
+    } catch {
+      // Fallback values if calculation fails
+
+      const avgGoogleCpc = FALLBACK_CPC;
       const value = parseFloat(inputValue);
       const ourCpc = avgGoogleCpc * 0.5;
       
@@ -350,7 +365,7 @@ function SmartTraffic() {
                                     value={location}
                                     onChange={(e) => setLocation(e.target.value)}
                                     className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all placeholder:text-slate-600 text-sm" 
-                                    placeholder="e.g., Miami, FL" 
+                                    placeholder="e.g., Miami, FL or Toronto, ON" 
                                   />
                               </div>
                               <div>
@@ -524,8 +539,8 @@ function SmartTraffic() {
                         <input type="text" required placeholder="New York" value={resCity} onChange={(e) => setResCity(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-emerald-500 outline-none transition-all" />
                       </div>
                       <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2">State</label>
-                        <input type="text" required placeholder="NY" value={resState} onChange={(e) => setResState(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-emerald-500 outline-none transition-all" />
+                        <label className="block text-sm font-bold text-slate-700 mb-2">State/Province</label>
+                        <input type="text" required placeholder="NY or ON" value={resState} onChange={(e) => setResState(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-emerald-500 outline-none transition-all" />
                       </div>
                       <div>
                         <label className="block text-sm font-bold text-slate-700 mb-2">Estimated Budget</label>

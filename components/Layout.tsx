@@ -41,7 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Navigation */}
       <nav className={`sticky top-0 z-50 transition-all duration-300 border-b ${scrollPosition > 20 ? 'bg-white/90 backdrop-blur-md border-slate-200 shadow-sm py-3 md:py-4' : 'bg-white border-transparent py-4 md:py-6'}`}>
         <div className="container mx-auto px-4 sm:px-6 flex justify-between items-center">
-          <Link to="/" className="group scale-90 sm:scale-100 origin-left">
+          <Link to="/" aria-label="Smartly Digital Solutions home" className="group scale-90 sm:scale-100 origin-left">
             <Logo />
           </Link>
 
@@ -70,7 +70,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          <button className="md:hidden text-black p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          <button type="button" aria-label={isMenuOpen ? 'Close menu' : 'Open menu'} className="md:hidden text-black p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
             {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>

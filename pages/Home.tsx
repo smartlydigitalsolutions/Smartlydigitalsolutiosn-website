@@ -448,7 +448,7 @@ function Home() {
                                                 </div>
                                                 <div>
                                                     <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">State/Province</label>
-                                                    <input type="text" required value={stateProvince} onChange={(e) => setStateProvince(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="State" />
+                                                    <input type="text" required value={stateProvince} onChange={(e) => setStateProvince(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-all" placeholder="State or province" />
                                                 </div>
                                             </div>
 

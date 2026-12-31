@@ -3,12 +3,16 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, User, Tag } from 'lucide-react';
 import Layout from '../components/Layout';
 import { BLOG_POSTS } from '../data/blog';
+import { canUseLocalContentApi } from '../lib/localApi';
 
 export default function Blog() {
   const [posts, setPosts] = useState(BLOG_POSTS);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(canUseLocalContentApi());
 
   useEffect(() => {
+    // /api/articles exists only on the local Express server. On Vercel the blog uses the static posts.
+    if (!canUseLocalContentApi()) return;
+
     const fetchArticles = async () => {
       try {
         const response = await fetch('/api/articles');
@@ -19,8 +23,8 @@ export default function Blog() {
           const uniquePosts = Array.from(new Map(allPosts.map(item => [item.slug, item])).values());
           setPosts(uniquePosts);
         }
-      } catch (error) {
-        console.error('Failed to fetch generated articles:', error);
+      } catch {
+        // Keep the static posts if the local article API is unavailable.
       } finally {
         setLoading(false);
       }
